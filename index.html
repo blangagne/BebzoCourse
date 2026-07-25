@@ -4,16 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c0f14">
-<title>Bebzocourse</title>
-<link rel="manifest" href="manifest.webmanifest?v=6.3.1">
-<link rel="stylesheet" href="style.css?v=6.3.1">
+<title>Bebzo</title>
+<link rel="manifest" href="manifest.webmanifest?v=7.0.0">
+<link rel="stylesheet" href="style.css?v=7.0.0">
 </head>
 <body>
+<div id="startupShell" class="startup-shell" aria-live="polite">
+  <div class="startup-logo">Bebzo</div>
+  <div class="startup-pulse"></div>
+  <p>Chargement de ton espace…</p>
+</div>
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
       <img class="avatar" src="avatar_bebou.png" alt="Bebou">
-      <div><h1>Bebzocourse</h1><span>courses propres, frigo moins vide</span></div>
+      <div>
+  <button type="button" class="brand-mode-switch" id="brandModeSwitch" aria-label="Changer d'application">
+    <h1 id="brandModeTitle">Bebzocourse</h1>
+  </button>
+  <span id="brandModeSubtitle">courses propres, frigo moins vide</span>
+</div>
     </div>
     <nav>
       <button class="nav active" data-view="home"><span class="nav-icon">⌂</span><span>Accueil</span></button>
@@ -41,7 +51,7 @@
     <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button><div class="mobile-swipe-hint"></div>
     <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop"></div>
     <aside class="mobile-drawer" id="mobileDrawer">
-      <div class="mobile-drawer-head"><img src="avatar_bebou.png"><strong>Bebzocourse</strong><button id="closeMobileDrawer">×</button></div>
+      <div class="mobile-drawer-head"><img src="avatar_bebou.png"><button type="button" id="mobileModeSwitch" class="mobile-mode-switch">Bebzocourse</button><button id="closeMobileDrawer">×</button></div>
       <div id="mobileDrawerNav"></div>
       <div class="drawer-daily-tip">
         <div class="drawer-tip-head">
@@ -53,7 +63,9 @@
     </aside>
     <header class="topbar">
       <div>
-        <h2 id="pageTitle">Produits</h2>
+        <button type="button" id="topModeSwitch" class="top-mode-switch" title="Changer entre Bebzocourse et Bebzotache">
+  <h2 id="pageTitle">Bebzocourse</h2>
+</button>
         <p id="pageSubtitle">Choisis ce qu’il te faut</p>
       </div>
       <div class="top-actions">
@@ -80,15 +92,101 @@
 
       <div id="homeStats" class="home-stats home-stats-clickable"></div>
 
+      <article class="mandatory-home-card" id="mandatoryHomeCard">
+        <h3>Produits obligatoires à acheter</h3>
+        <div id="mandatoryMissingList" class="mandatory-missing-list"></div>
+      </article>
+
       <div class="home-smart-grid">
         <article class="home-smart-card" id="homeAlmostRecipe"></article>
         <article class="home-smart-card" id="homeStockRecipes"></article>
       </div>
+    </section>
 
-      <article class="mandatory-home-card" id="mandatoryHomeCard">
-        <h3>Produit obligatoire à acheter</h3>
-        <div id="mandatoryMissingList" class="mandatory-missing-list"></div>
-      </article>
+
+    <section id="taskhomeView" class="view task-view">
+      <div class="task-capture-card">
+        <label for="taskQuickInput">Ajouter une tâche rapidement</label>
+        <div class="task-capture-row">
+          <input id="taskQuickInput" placeholder="Ex : Appeler le dentiste puis Entrée">
+          <button type="button" class="primary" id="taskQuickAddBtn">Ajouter</button>
+        </div>
+      </div>
+      <div id="taskHomeStats" class="task-stats-grid"></div>
+      <section class="task-panel">
+        <div class="panel-head"><div><h3>Aujourd’hui</h3><p>Ce qui mérite ton attention maintenant</p></div></div>
+        <div id="taskTodayList" class="task-list"></div>
+      </section>
+      <section class="task-panel">
+        <div class="panel-head"><div><h3>Notes rapides</h3><p>Un pense-bête sans ouvrir de fenêtre</p></div></div>
+        <textarea id="taskScratchpad" placeholder="Écris ici…"></textarea>
+      </section>
+    </section>
+
+    <section id="tasksView" class="view task-view">
+      <div class="task-toolbar">
+        <input id="taskSearch" placeholder="Rechercher une tâche…">
+        <select id="taskFilter">
+          <option value="all">Toutes</option>
+          <option value="today">Aujourd’hui</option>
+          <option value="week">Cette semaine</option>
+          <option value="month">Ce mois</option>
+          <option value="year">Cette année</option>
+          <option value="late">En retard</option>
+          <option value="done">Terminées</option>
+        </select>
+        <button type="button" class="primary" id="openTaskDialogBtn">+ Tâche</button>
+      </div>
+      <div id="tasksList" class="task-list"></div>
+    </section>
+
+    <section id="taskcalendarView" class="view task-view">
+      <div class="calendar-toolbar">
+        <button type="button" class="ghost" id="calendarPrev">‹</button>
+        <h3 id="calendarTitle"></h3>
+        <button type="button" class="ghost" id="calendarNext">›</button>
+      </div>
+      <div id="taskCalendar" class="task-calendar"></div>
+    </section>
+
+    <section id="tasknotesView" class="view task-view">
+      <div class="task-toolbar">
+        <input id="noteTitleInput" placeholder="Titre de la note">
+        <button type="button" class="primary" id="addNoteBtn">+ Note</button>
+      </div>
+      <textarea id="noteBodyInput" placeholder="Contenu de la note…"></textarea>
+      <div id="notesGrid" class="notes-grid"></div>
+    </section>
+
+    <section id="taskprojectsView" class="view task-view">
+      <div class="task-toolbar">
+        <input id="projectNameInput" placeholder="Nom du projet">
+        <button type="button" class="primary" id="addProjectBtn">+ Projet</button>
+      </div>
+      <div id="projectsGrid" class="projects-grid"></div>
+    </section>
+
+    <section id="taskhabitsView" class="view task-view">
+      <div class="task-toolbar">
+        <input id="habitNameInput" placeholder="Nouvelle habitude">
+        <button type="button" class="primary" id="addHabitBtn">+ Habitude</button>
+      </div>
+      <div id="habitsList" class="task-list"></div>
+    </section>
+
+    <section id="taskarchiveView" class="view task-view">
+      <div id="taskArchiveList" class="task-list"></div>
+    </section>
+
+    <section id="taskoptionsView" class="view task-view">
+      <div class="task-panel">
+        <h3>Paramètres Bebzotache</h3>
+        <label class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" id="taskShowCompleted">
+          <span class="form-check-label">Afficher les tâches terminées dans les listes</span>
+        </label>
+        <button type="button" class="danger" id="clearTaskDataBtn">Effacer les données Bebzotache</button>
+      </div>
     </section>
 
     <section id="productsView" class="view">
@@ -122,10 +220,12 @@
         </div>
         <select id="recipeCategoryFilter">
           <option value="all">Toutes les catégories</option>
-          <option value="Plat">Plats</option>
-          <option value="Pâtisserie">Pâtisseries</option>
-          <option value="Dessert">Desserts</option>
-          <option value="Goûter">Goûters</option><option value="Ptit dej">Ptit dej</option><option value="Salade">Salades</option><option value="Cocktail">Cocktails</option>
+          <option value="Ptit dej">🥞 Petit-déj</option>
+          <option value="Plat">🍝 Plats</option>
+          <option value="Entrée">🥗 Entrées</option>
+          <option value="Dessert">🍰 Desserts</option>
+          <option value="Goûter">🍪 Goûters</option>
+          <option value="Cocktail">🍸 Cocktails</option>
         </select>
       </div>
 
@@ -142,6 +242,7 @@
           <input id="stockSearchInput" placeholder="Rechercher dans le stock…">
           <button type="button" class="clear-input" data-clear="#stockSearchInput">×</button>
         </div>
+        <button class="ghost" id="copyStockBtn" type="button">📋 Copier mon stock</button>
         <button class="primary" id="addStockProductBtn">+ Ajouter au stock</button>
       </div>
       <div class="stock-summary" id="stockSummary"></div>
@@ -318,7 +419,7 @@
 
       <div class="options-card"><h3>Aide</h3><button class="ghost" id="replayTutorialBtn">Revoir le tutoriel</button></div>
       <div class="app-meta">
-        <div><strong>Bebzocourse</strong> · Version 6.3.1</div>
+        <div><strong>Bebzocourse</strong> · Version 7.0.0</div>
         <div>Créé par Benjamin Langagne · 14 juillet 2026</div>
         <div><a href="mailto:langagne.benjamin.pro@gmail.com">langagne.benjamin.pro@gmail.com</a></div>
       </div>
@@ -477,9 +578,44 @@
   </form>
 </dialog>
 
+<button type="button" id="taskQuickAddFab" class="task-quick-fab" hidden aria-label="Créer une tâche rapidement">＋</button>
+
+<dialog id="taskDialog" class="wide-dialog task-dialog">
+  <form id="taskForm" class="task-form">
+    <h3 id="taskDialogTitle">Nouvelle tâche</h3>
+    <input type="hidden" id="taskEditId">
+    <label>Tâche<input id="taskTitleInput" required></label>
+    <label>Échéance<input id="taskDueInput" type="date" required></label>
+    <label>Période
+      <select id="taskPeriodInput">
+        <option value="once">Une seule fois</option>
+        <option value="daily">Journalier</option>
+        <option value="weekly">Hebdomadaire</option>
+        <option value="monthly">Mensuel</option>
+        <option value="yearly">Annuel</option>
+      </select>
+    </label>
+    <label>Priorité
+      <select id="taskPriorityInput">
+        <option value="normal">Normale</option>
+        <option value="high">Importante</option>
+        <option value="urgent">Urgente</option>
+      </select>
+    </label>
+    <label>Projet<select id="taskProjectInput"><option value="">Aucun projet</option></select></label>
+    <label>Durée estimée<input id="taskDurationInput" type="number" min="0" step="5" placeholder="Minutes"></label>
+    <label>Notes<textarea id="taskNotesInput"></textarea></label>
+    <div class="dialog-actions">
+      <button type="button" class="danger" id="deleteTaskBtn">Supprimer</button>
+      <button type="button" class="ghost" id="cancelTaskBtn">Annuler</button>
+      <button type="submit" class="primary">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
 <div id="toast"></div>
-<script src="storage.js?v=6.3.1"></script>
-<script src="data.js?v=6.3.1"></script>
-<script src="app.js?v=6.3.1"></script>
+<script src="storage.js?v=7.0.0"></script>
+<script src="data.js?v=7.0.0"></script>
+<script src="app.js?v=7.0.0"></script>
 </body>
 </html>

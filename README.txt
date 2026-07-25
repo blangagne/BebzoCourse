@@ -602,15 +602,31 @@ V6.2.2
 - Suppression de l'observer qui confondait un rerendu d'interface avec une suppression de course.
 - Les tickets sont supprimés uniquement après une action explicite sur Supprimer.
 
-V6.3.1
+V7.0.0
 - Suggestions conservées dans leur présentation actuelle, avec vrai mélange aléatoire Fisher-Yates.
 - Ordre final de l'accueil : suggestions, catégories de recettes, panier/recettes, courses/dépenses, stock/recettes faisables, recettes incomplètes.
 - Ajout des cartes carrées Produits en stock et Recettes faisables.
 - Bloc Recettes incomplètes sur toute la largeur, jusqu'à 10 recettes, triées de 1 à 3 ingrédients manquants.
 - Un clic sur une recette incomplète ouvre directement sa fiche.
 
-V6.3.1
+V7.0.0
 - Ajout du choix de catégorie lors de la création d'une recette.
 - La catégorie actuelle est préremplie lors de la modification.
 - Catégories : Petit-déj, Plat, Entrée, Dessert, Goûter et Cocktail.
 - La catégorie est sauvegardée et utilisée par les filtres et les suggestions d'accueil.
+
+V7.0.0
+- Catégories recettes corrigées : Petit-déj, Plat, Entrée, Dessert, Goûter, Cocktail.
+- Suppression de Pâtisserie et Salade du filtre.
+- Ajout du bouton « Copier mon stock ».
+- Le bouton copie tous les produits dont la quantité est supérieure à zéro, séparés par des espaces.
+- Fallback manuel si le presse-papiers est indisponible.
+
+V7.0.0 — Bebzo
+- L'application devient Bebzo avec deux modes : Bebzocourse et Bebzotache.
+- Le titre permet de basculer instantanément entre les deux modes.
+- Bebzotache utilise un thème clair bleu glacier.
+- Retour du module Produits obligatoires à acheter avant Recettes incomplètes.
+- Ajout d'un écran de chargement immédiat pour éviter une page d'accueil vide.
+- Bebzotache : accueil, capture rapide permanente, tâches, récurrence, retards, calendrier, notes, projets, habitudes, archives et paramètres.
+- Les tâches récurrentes recréent automatiquement la prochaine échéance lorsqu'elles sont terminées.

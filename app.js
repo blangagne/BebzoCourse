@@ -3966,7 +3966,7 @@ document.addEventListener("click",e=>{
 if("serviceWorker" in navigator){
   window.addEventListener("load",async()=>{
     try{
-      const registration=await navigator.serviceWorker.register("sw.js?v=6.3.1",{updateViaCache:"none"});
+      const registration=await navigator.serviceWorker.register("sw.js?v=7.0.0",{updateViaCache:"none"});
       await registration.update();
       navigator.serviceWorker.addEventListener("controllerchange",()=>{
         if(sessionStorage.getItem("bz_sw_reloaded_602"))return;
@@ -5746,7 +5746,7 @@ if(typeof oldSetStock==="function"){
 // avant la déclaration `let stock`, ce qui déclenchait une ReferenceError TDZ et
 // interrompait le chargement avant l’installation de l’onglet Stock.
 
-// ===== V6.3.1 : recettes, saisonnalité et swipe historique =====
+// ===== V7.0.0 : recettes, saisonnalité et swipe historique =====
 (function installV611Features(){
   function ingredientState(name){
     const inStock=typeof stockQuantity==="function" && stockQuantity(name)>0;
@@ -6011,7 +6011,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V6.3.1 : magasin actif persistant + tickets de caisse privés =====
+// ===== V7.0.0 : magasin actif persistant + tickets de caisse privés =====
 (function installV620Features(){
   const STORE_KEY = "bz_active_shopping_store";
   let selectedShoppingStoreId = localStorage.getItem(STORE_KEY) || "";
@@ -6287,7 +6287,7 @@ if(typeof oldSetStock==="function"){
     save();
   };
 
-  // V6.3.1 : ne jamais supprimer un ticket lors d'un simple rerendu de l'historique.
+  // V7.0.0 : ne jamais supprimer un ticket lors d'un simple rerendu de l'historique.
   // La suppression du blob est maintenant déclenchée uniquement par une vraie suppression utilisateur.
 
   renderShoppingStoreSelect();
@@ -6296,7 +6296,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V6.3.1 : visionneuse de tickets robuste =====
+// ===== V7.0.0 : visionneuse de tickets robuste =====
 (function installV621TicketFix(){
   const DB_NAME="BebzocourseMedia";
   const DB_VERSION=1;
@@ -6523,7 +6523,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V6.3.1 : accueil final =====
+// ===== V7.0.0 : accueil final =====
 (function installHomeV630(){
   let homeSuggestionPools = Object.create(null);
   let homeSuggestionIndexes = Object.create(null);
@@ -6764,4 +6764,453 @@ if(typeof oldSetStock==="function"){
   }
 
   if(currentView==="home")renderHomeV630();
+})();
+
+
+// ===== V7.0.0 : catégories corrigées + copie du stock =====
+(function installV632(){
+  async function copyTextV632(text){
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    const area=document.createElement("textarea");
+    area.value=text;
+    area.setAttribute("readonly","");
+    area.style.position="fixed";
+    area.style.opacity="0";
+    area.style.pointerEvents="none";
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0,area.value.length);
+
+    const copied=document.execCommand("copy");
+    area.remove();
+    if(!copied)throw new Error("Copie impossible");
+  }
+
+  window.copyStockV632=async function(){
+    const names=products
+      .filter(product=>typeof stockQuantity==="function" && stockQuantity(product.name)>0)
+      .map(product=>product.name.trim())
+      .filter(Boolean)
+      .sort((a,b)=>a.localeCompare(b,"fr"));
+
+    if(!names.length){
+      showActionMessage("Ton stock est vide");
+      return;
+    }
+
+    const text=names.join(" ");
+
+    try{
+      await copyTextV632(text);
+      showActionMessage(`${names.length} produit${names.length>1?"s":""} copié${names.length>1?"s":""}`);
+    }catch(error){
+      console.error("Copie du stock impossible",error);
+      prompt("Copie cette liste :",text);
+    }
+  };
+
+  const button=document.querySelector("#copyStockBtn");
+  if(button)button.addEventListener("click",copyStockV632);
+})();
+
+
+// ===== BEBZO V7.0.0 : double application Bebzocourse / Bebzotache =====
+(function installBebzoV700(){
+  const $id=id=>document.getElementById(id);
+  const DAY=86400000;
+  const courseViews=new Set(["home","products","favorites","recipes","stock","shopping","seasonal","stats","history","store","options"]);
+  const taskViews=new Set(["taskhome","tasks","taskcalendar","tasknotes","taskprojects","taskhabits","taskarchive","taskoptions"]);
+  const taskNav=[
+    ["taskhome","⌂ Bebzotache"],
+    ["tasks","✓ Mes tâches"],
+    ["taskcalendar","▦ Calendrier"],
+    ["tasknotes","📝 Notes"],
+    ["taskprojects","◆ Projets"],
+    ["taskhabits","🔥 Habitudes"],
+    ["taskarchive","◷ Archives"],
+    ["taskoptions","⚙ Paramètres"]
+  ];
+  const courseNav=[
+    ["home","⌂ Bebzocourse"],["products","🧺 Produits"],["shopping","🛒 Ma liste"],["favorites","★ Favoris"],
+    ["recipes","🍳 Recettes"],["stock","📦 Stock"],["seasonal","🌱 Saisonnier"],["stats","↗ Statistiques"],
+    ["history","◷ Historique"],["store","🗺 Mes magasins"],["options","⚙ Paramètres"]
+  ];
+
+  let mode=localStorage.getItem("bz_app_mode")==="tasks"?"tasks":"course";
+  let taskData=JSON.parse(localStorage.getItem("bz_tasks_v1")||"[]");
+  let taskNotes=JSON.parse(localStorage.getItem("bz_task_notes_v1")||"[]");
+  let taskProjects=JSON.parse(localStorage.getItem("bz_task_projects_v1")||"[]");
+  let taskHabits=JSON.parse(localStorage.getItem("bz_task_habits_v1")||"[]");
+  let scratch=localStorage.getItem("bz_task_scratch")||"";
+  let showCompleted=localStorage.getItem("bz_task_show_completed")==="1";
+  let calendarCursor=new Date();
+  calendarCursor.setDate(1);
+
+  function saveTasks(){
+    localStorage.setItem("bz_tasks_v1",JSON.stringify(taskData));
+    localStorage.setItem("bz_task_notes_v1",JSON.stringify(taskNotes));
+    localStorage.setItem("bz_task_projects_v1",JSON.stringify(taskProjects));
+    localStorage.setItem("bz_task_habits_v1",JSON.stringify(taskHabits));
+  }
+
+  function dateISO(date=new Date()){
+    const local=new Date(date.getTime()-date.getTimezoneOffset()*60000);
+    return local.toISOString().slice(0,10);
+  }
+  function parseDate(value){
+    const [y,m,d]=String(value).split("-").map(Number);
+    return new Date(y,m-1,d);
+  }
+  function startToday(){const d=new Date();d.setHours(0,0,0,0);return d}
+  function daysLate(task){
+    if(task.done)return 0;
+    return Math.max(0,Math.floor((startToday()-parseDate(task.due))/DAY));
+  }
+  function periodLabel(p){
+    return ({once:"Unique",daily:"Journalier",weekly:"Hebdomadaire",monthly:"Mensuel",yearly:"Annuel"})[p]||"Unique";
+  }
+  function nextDue(task){
+    const d=parseDate(task.due);
+    if(task.period==="daily")d.setDate(d.getDate()+1);
+    else if(task.period==="weekly")d.setDate(d.getDate()+7);
+    else if(task.period==="monthly")d.setMonth(d.getMonth()+1);
+    else if(task.period==="yearly")d.setFullYear(d.getFullYear()+1);
+    return dateISO(d);
+  }
+
+  function sidebarMarkup(items){
+    return items.map(([v,l])=>{
+      const [icon,...rest]=l.split(" ");
+      return `<button class="nav ${currentView===v?"active":""}" data-view="${v}"><span class="nav-icon">${icon}</span><span>${rest.join(" ")}</span></button>`;
+    }).join("");
+  }
+
+  function bindNavigation(){
+    document.querySelectorAll(".nav").forEach(button=>{
+      button.onclick=()=>window.switchView(button.dataset.view);
+    });
+    document.querySelectorAll("[data-drawer-view]").forEach(button=>{
+      button.onclick=()=>{
+        window.switchView(button.dataset.drawerView);
+        document.body.classList.remove("mobile-drawer-open");
+      };
+    });
+  }
+
+  function rebuildNavigation(){
+    const items=mode==="tasks"?taskNav:courseNav;
+    const nav=document.querySelector(".sidebar nav");
+    if(nav)nav.innerHTML=sidebarMarkup(items);
+    const drawer=$id("mobileDrawerNav");
+    if(drawer)drawer.innerHTML=items.map(([v,l])=>`<button data-drawer-view="${v}">${l}</button>`).join("");
+    bindNavigation();
+  }
+
+  const originalSwitchView=window.switchView||switchView;
+  window.switchView=function(view){
+    if(mode==="tasks"){
+      if(!taskViews.has(view))view="taskhome";
+      currentView=view;
+      document.querySelectorAll(".view").forEach(node=>node.classList.toggle("active",node.id===view+"View"));
+      document.querySelectorAll(".nav").forEach(node=>node.classList.toggle("active",node.dataset.view===view));
+      document.querySelectorAll("[data-drawer-view]").forEach(node=>node.classList.toggle("active",node.dataset.drawerView===view));
+      const titles={
+        taskhome:["Bebzotache","Ton tableau de bord"],
+        tasks:["Mes tâches","Capture, planifie et termine"],
+        taskcalendar:["Calendrier","Jour après jour"],
+        tasknotes:["Notes","Pense-bêtes et idées"],
+        taskprojects:["Projets","Objectifs et progression"],
+        taskhabits:["Habitudes","Tes routines"],
+        taskarchive:["Archives","Tout ce qui est terminé"],
+        taskoptions:["Paramètres","Réglages de Bebzotache"]
+      };
+      $id("pageTitle").textContent=titles[view][0];
+      $id("pageSubtitle").textContent=titles[view][1];
+      const top=document.querySelector(".top-actions");if(top)top.style.display="none";
+      renderTaskApp();
+      return;
+    }
+    if(!courseViews.has(view))view="home";
+    originalSwitchView(view);
+    if(view==="home"){
+      $id("pageTitle").textContent="Bebzocourse";
+      $id("pageSubtitle").textContent="Tes courses, ton stock et tes recettes";
+    }
+    restoreMandatoryModule();
+  };
+
+  function setMode(next){
+    mode=next;
+    localStorage.setItem("bz_app_mode",mode);
+    document.body.classList.toggle("bebzotache-mode",mode==="tasks");
+    $id("brandModeTitle").textContent=mode==="tasks"?"Bebzotache":"Bebzocourse";
+    $id("brandModeSubtitle").textContent=mode==="tasks"?"tâches claires, tête plus légère":"courses propres, frigo moins vide";
+    const mobile=$id("mobileModeSwitch");if(mobile)mobile.textContent=mode==="tasks"?"Bebzotache":"Bebzocourse";
+    const fab=$id("taskQuickAddFab");if(fab)fab.hidden=mode!=="tasks";
+    rebuildNavigation();
+    window.switchView(mode==="tasks"?"taskhome":"home");
+  }
+
+  function toggleMode(){setMode(mode==="tasks"?"course":"tasks")}
+  [$id("brandModeSwitch"),$id("mobileModeSwitch"),$id("topModeSwitch")].filter(Boolean).forEach(button=>button.addEventListener("click",toggleMode));
+
+  function restoreMandatoryModule(){
+    const card=$id("mandatoryHomeCard");
+    const incomplete=$id("homeAlmostRecipe");
+    if(card){
+      card.hidden=false;
+      card.style.display="";
+      const grid=incomplete?.parentElement;
+      if(grid&&card.nextElementSibling!==grid)grid.parentElement.insertBefore(card,grid);
+      try{if(typeof renderMandatoryHome==="function")renderMandatoryHome()}catch(error){console.error(error)}
+    }
+  }
+
+  function taskCard(task){
+    const late=daysLate(task);
+    const project=taskProjects.find(p=>p.id===task.projectId);
+    const classes=["task-item"];
+    if(task.done)classes.push("done");
+    if(late)classes.push(late>=7?"late-critical":late>=3?"late-high":"late");
+    return `<article class="${classes.join(" ")}" data-task-id="${task.id}">
+      <button type="button" class="task-check" data-toggle-task="${task.id}" aria-label="Terminer">${task.done?"✓":""}</button>
+      <div class="task-main">
+        <strong>${esc(task.title)}</strong>
+        <div class="task-meta">
+          <span>${task.due}</span>
+          <span>${periodLabel(task.period)}</span>
+          ${project?`<span>${esc(project.name)}</span>`:""}
+          ${task.duration?`<span>${task.duration} min</span>`:""}
+          ${late?`<b>En retard de ${late} jour${late>1?"s":""}</b>`:""}
+        </div>
+      </div>
+      <button type="button" class="ghost task-edit" data-edit-task="${task.id}">✎</button>
+    </article>`;
+  }
+
+  function filteredTaskList(){
+    const q=normalize($id("taskSearch")?.value||"");
+    const filter=$id("taskFilter")?.value||"all";
+    const today=startToday();
+    const weekEnd=new Date(today);weekEnd.setDate(today.getDate()+7);
+    const monthEnd=new Date(today.getFullYear(),today.getMonth()+1,1);
+    const yearEnd=new Date(today.getFullYear()+1,0,1);
+    return [...taskData]
+      .filter(t=>!q||normalize(t.title).includes(q)||normalize(t.notes||"").includes(q))
+      .filter(t=>{
+        const due=parseDate(t.due);
+        if(filter==="today")return t.due===dateISO(today)&&!t.done;
+        if(filter==="week")return due>=today&&due<weekEnd&&!t.done;
+        if(filter==="month")return due>=today&&due<monthEnd&&!t.done;
+        if(filter==="year")return due>=today&&due<yearEnd&&!t.done;
+        if(filter==="late")return daysLate(t)>0&&!t.done;
+        if(filter==="done")return t.done;
+        return showCompleted||!t.done;
+      })
+      .sort((a,b)=>Number(a.done)-Number(b.done)||parseDate(a.due)-parseDate(b.due)||b.priority.localeCompare(a.priority));
+  }
+
+  function renderTaskHome(){
+    const today=dateISO();
+    const todayTasks=taskData.filter(t=>!t.done&&t.due===today);
+    const late=taskData.filter(t=>daysLate(t)>0);
+    const weekEnd=new Date(startToday());weekEnd.setDate(weekEnd.getDate()+7);
+    const week=taskData.filter(t=>!t.done&&parseDate(t.due)>=startToday()&&parseDate(t.due)<weekEnd);
+    const month=taskData.filter(t=>!t.done&&parseDate(t.due).getMonth()===new Date().getMonth()&&parseDate(t.due).getFullYear()===new Date().getFullYear());
+    $id("taskHomeStats").innerHTML=[
+      ["Aujourd’hui",todayTasks.length,"✓"],
+      ["En retard",late.length,"!"],
+      ["Cette semaine",week.length,"▦"],
+      ["Ce mois",month.length,"◷"]
+    ].map(([label,value,icon])=>`<article class="task-stat"><span>${icon}</span><strong>${value}</strong><small>${label}</small></article>`).join("");
+    $id("taskTodayList").innerHTML=(todayTasks.length?todayTasks:late.slice(0,5)).map(taskCard).join("")||'<div class="empty">Rien d’urgent aujourd’hui.</div>';
+    if($id("taskScratchpad")&&$id("taskScratchpad").value!==scratch)$id("taskScratchpad").value=scratch;
+  }
+
+  function renderTasks(){
+    const list=filteredTaskList();
+    $id("tasksList").innerHTML=list.map(taskCard).join("")||'<div class="empty">Aucune tâche ici.</div>';
+  }
+
+  function renderCalendar(){
+    const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
+    const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();
+    let offset=(first.getDay()+6)%7;
+    $id("calendarTitle").textContent=first.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+    const heads=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(d=>`<div class="calendar-head">${d}</div>`).join("");
+    let cells="";
+    for(let i=0;i<offset;i++)cells+='<div class="calendar-cell empty-cell"></div>';
+    for(let d=1;d<=days;d++){
+      const iso=dateISO(new Date(y,m,d));
+      const dayTasks=taskData.filter(t=>t.due===iso&&!t.done);
+      cells+=`<div class="calendar-cell ${iso===dateISO()?"today":""}">
+        <strong>${d}</strong>
+        ${dayTasks.slice(0,3).map(t=>`<button type="button" data-edit-task="${t.id}" class="${daysLate(t)?"calendar-late":""}">${esc(t.title)}</button>`).join("")}
+        ${dayTasks.length>3?`<small>+${dayTasks.length-3}</small>`:""}
+      </div>`;
+    }
+    $id("taskCalendar").innerHTML=heads+cells;
+  }
+
+  function renderNotes(){
+    $id("notesGrid").innerHTML=taskNotes.map(note=>`<article class="note-card">
+      <div><strong>${esc(note.title)}</strong><button type="button" data-delete-note="${note.id}">×</button></div>
+      <p>${esc(note.body||"")}</p>
+    </article>`).join("")||'<div class="empty">Aucune note.</div>';
+  }
+
+  function renderProjects(){
+    $id("projectsGrid").innerHTML=taskProjects.map(project=>{
+      const related=taskData.filter(t=>t.projectId===project.id);
+      const done=related.filter(t=>t.done).length;
+      const progress=related.length?Math.round(done/related.length*100):0;
+      return `<article class="project-card">
+        <div><strong>${esc(project.name)}</strong><button type="button" data-delete-project="${project.id}">×</button></div>
+        <div class="project-progress"><span style="width:${progress}%"></span></div>
+        <small>${done}/${related.length} tâches · ${progress}%</small>
+      </article>`;
+    }).join("")||'<div class="empty">Aucun projet.</div>';
+    const select=$id("taskProjectInput");
+    if(select){
+      const value=select.value;
+      select.innerHTML='<option value="">Aucun projet</option>'+taskProjects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+      select.value=value;
+    }
+  }
+
+  function renderHabits(){
+    const today=dateISO();
+    $id("habitsList").innerHTML=taskHabits.map(h=>`<article class="task-item ${h.lastDone===today?"done":""}">
+      <button type="button" class="task-check" data-toggle-habit="${h.id}">${h.lastDone===today?"✓":""}</button>
+      <div class="task-main"><strong>${esc(h.name)}</strong><div class="task-meta"><span>Série : ${h.streak||0} jour${h.streak===1?"":"s"}</span></div></div>
+      <button type="button" class="ghost" data-delete-habit="${h.id}">×</button>
+    </article>`).join("")||'<div class="empty">Aucune habitude.</div>';
+  }
+
+  function renderArchive(){
+    const done=taskData.filter(t=>t.done).sort((a,b)=>(b.completedAt||"").localeCompare(a.completedAt||""));
+    $id("taskArchiveList").innerHTML=done.map(taskCard).join("")||'<div class="empty">Aucune tâche terminée.</div>';
+  }
+
+  function renderTaskApp(){
+    renderTaskHome();renderTasks();renderCalendar();renderNotes();renderProjects();renderHabits();renderArchive();
+    if($id("taskShowCompleted"))$id("taskShowCompleted").checked=showCompleted;
+    const side=$id("sidebarStats");
+    if(side){
+      const pending=taskData.filter(t=>!t.done).length,late=taskData.filter(t=>daysLate(t)>0).length;
+      side.innerHTML=`<div class="side-stat"><span class="side-stat-icon">✓</span><div><strong>${pending}</strong><small>À faire</small></div></div><div class="side-stat"><span class="side-stat-icon">!</span><div><strong>${late}</strong><small>En retard</small></div></div><div class="side-stat"><span class="side-stat-icon">◆</span><div><strong>${taskProjects.length}</strong><small>Projets</small></div></div>`;
+    }
+  }
+
+  function openTaskDialog(task=null){
+    $id("taskEditId").value=task?.id||"";
+    $id("taskDialogTitle").textContent=task?"Modifier la tâche":"Nouvelle tâche";
+    $id("taskTitleInput").value=task?.title||"";
+    $id("taskDueInput").value=task?.due||dateISO();
+    $id("taskPeriodInput").value=task?.period||"once";
+    $id("taskPriorityInput").value=task?.priority||"normal";
+    renderProjects();
+    $id("taskProjectInput").value=task?.projectId||"";
+    $id("taskDurationInput").value=task?.duration||"";
+    $id("taskNotesInput").value=task?.notes||"";
+    $id("deleteTaskBtn").style.display=task?"block":"none";
+    $id("taskDialog").showModal();
+    setTimeout(()=>$id("taskTitleInput").focus(),0);
+  }
+
+  function quickAdd(){
+    const input=$id("taskQuickInput");
+    const title=input?.value.trim();
+    if(!title)return;
+    taskData.unshift({id:Date.now(),title,due:dateISO(),period:"once",priority:"normal",projectId:"",duration:0,notes:"",done:false});
+    input.value="";
+    saveTasks();renderTaskApp();showActionMessage("Tâche ajoutée");
+  }
+
+  $id("taskQuickAddBtn")?.addEventListener("click",quickAdd);
+  $id("taskQuickInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();quickAdd()}});
+  $id("taskQuickAddFab")?.addEventListener("click",()=>openTaskDialog());
+  $id("openTaskDialogBtn")?.addEventListener("click",()=>openTaskDialog());
+  $id("taskSearch")?.addEventListener("input",renderTasks);
+  $id("taskFilter")?.addEventListener("change",renderTasks);
+  $id("taskScratchpad")?.addEventListener("input",e=>{scratch=e.target.value;localStorage.setItem("bz_task_scratch",scratch)});
+  $id("calendarPrev")?.addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});
+  $id("calendarNext")?.addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});
+  $id("cancelTaskBtn")?.addEventListener("click",()=>$id("taskDialog").close());
+
+  $id("taskForm")?.addEventListener("submit",e=>{
+    e.preventDefault();
+    const id=Number($id("taskEditId").value)||Date.now();
+    const existing=taskData.find(t=>t.id===id);
+    const task={
+      id,title:$id("taskTitleInput").value.trim(),due:$id("taskDueInput").value,
+      period:$id("taskPeriodInput").value,priority:$id("taskPriorityInput").value,
+      projectId:Number($id("taskProjectInput").value)||"",duration:Number($id("taskDurationInput").value)||0,
+      notes:$id("taskNotesInput").value.trim(),done:existing?.done||false,completedAt:existing?.completedAt||""
+    };
+    if(existing)Object.assign(existing,task);else taskData.unshift(task);
+    saveTasks();$id("taskDialog").close();renderTaskApp();
+  });
+
+  $id("deleteTaskBtn")?.addEventListener("click",()=>{
+    const id=Number($id("taskEditId").value);if(!id)return;
+    taskData=taskData.filter(t=>t.id!==id);saveTasks();$id("taskDialog").close();renderTaskApp();
+  });
+
+  document.addEventListener("click",e=>{
+    const toggle=e.target.closest("[data-toggle-task]");
+    if(toggle){
+      const task=taskData.find(t=>t.id===Number(toggle.dataset.toggleTask));if(!task)return;
+      if(!task.done){
+        if(task.period!=="once"){
+          taskData.unshift({...task,id:Date.now(),due:nextDue(task),done:false,completedAt:""});
+        }
+        task.done=true;task.completedAt=new Date().toISOString();
+      }else{task.done=false;task.completedAt=""}
+      saveTasks();renderTaskApp();return;
+    }
+    const edit=e.target.closest("[data-edit-task]");if(edit){openTaskDialog(taskData.find(t=>t.id===Number(edit.dataset.editTask)));return}
+    const delNote=e.target.closest("[data-delete-note]");if(delNote){taskNotes=taskNotes.filter(n=>n.id!==Number(delNote.dataset.deleteNote));saveTasks();renderNotes();return}
+    const delProject=e.target.closest("[data-delete-project]");if(delProject){const id=Number(delProject.dataset.deleteProject);taskProjects=taskProjects.filter(p=>p.id!==id);taskData.forEach(t=>{if(t.projectId===id)t.projectId=""});saveTasks();renderTaskApp();return}
+    const habit=e.target.closest("[data-toggle-habit]");if(habit){
+      const h=taskHabits.find(x=>x.id===Number(habit.dataset.toggleHabit));if(!h)return;
+      const today=dateISO();if(h.lastDone===today){h.lastDone="";h.streak=Math.max(0,(h.streak||0)-1)}else{h.lastDone=today;h.streak=(h.streak||0)+1}
+      saveTasks();renderHabits();return;
+    }
+    const delHabit=e.target.closest("[data-delete-habit]");if(delHabit){taskHabits=taskHabits.filter(h=>h.id!==Number(delHabit.dataset.deleteHabit));saveTasks();renderHabits()}
+  });
+
+  $id("addNoteBtn")?.addEventListener("click",()=>{
+    const title=$id("noteTitleInput").value.trim(),body=$id("noteBodyInput").value.trim();
+    if(!title&&!body)return;
+    taskNotes.unshift({id:Date.now(),title:title||"Sans titre",body});
+    $id("noteTitleInput").value="";$id("noteBodyInput").value="";saveTasks();renderNotes();
+  });
+  $id("addProjectBtn")?.addEventListener("click",()=>{
+    const name=$id("projectNameInput").value.trim();if(!name)return;
+    taskProjects.push({id:Date.now(),name});$id("projectNameInput").value="";saveTasks();renderProjects();
+  });
+  $id("addHabitBtn")?.addEventListener("click",()=>{
+    const name=$id("habitNameInput").value.trim();if(!name)return;
+    taskHabits.push({id:Date.now(),name,streak:0,lastDone:""});$id("habitNameInput").value="";saveTasks();renderHabits();
+  });
+  $id("taskShowCompleted")?.addEventListener("change",e=>{showCompleted=e.target.checked;localStorage.setItem("bz_task_show_completed",showCompleted?"1":"0");renderTasks()});
+  $id("clearTaskDataBtn")?.addEventListener("click",()=>{
+    if(!confirm("Effacer toutes les données Bebzotache ?"))return;
+    taskData=[];taskNotes=[];taskProjects=[];taskHabits=[];scratch="";
+    ["bz_tasks_v1","bz_task_notes_v1","bz_task_projects_v1","bz_task_habits_v1","bz_task_scratch"].forEach(k=>localStorage.removeItem(k));
+    renderTaskApp();
+  });
+
+  // Perceived startup: show useful content immediately, then remove the shell after first complete paint.
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const shell=$id("startupShell");if(shell){shell.classList.add("ready");setTimeout(()=>shell.remove(),260)}
+  }));
+
+  restoreMandatoryModule();
+  setMode(mode);
 })();

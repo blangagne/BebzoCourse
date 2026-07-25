@@ -3007,7 +3007,7 @@ border-color:rgba(76,175,80,.45)!important;
 body.ticket-viewer-open{overflow:hidden}
 
 
-/* ===== V6.3.1 : accueil final ===== */
+/* ===== V7.0.0 : accueil final ===== */
 #homeStats{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -3092,9 +3092,103 @@ body.ticket-viewer-open{overflow:hidden}
 }
 
 
-/* ===== V6.3.1 : catégorie des recettes ===== */
+/* ===== V7.0.0 : catégorie des recettes ===== */
 #recipeCategory{
   width:100%;
   min-height:44px;
   box-sizing:border-box;
+}
+
+
+/* ===== V7.0.0 : bouton copie du stock ===== */
+#copyStockBtn{
+  white-space:nowrap;
+}
+@media(max-width:620px){
+  .stock-toolbar{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .stock-toolbar .input-clear-wrap{
+    grid-column:1 / -1;
+  }
+  #copyStockBtn,
+  #addStockProductBtn{
+    width:100%;
+  }
+}
+
+
+/* ===== BEBZO V7.0.0 ===== */
+.startup-shell{
+  position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#fbf7f1;color:#4f4034;transition:opacity .24s ease;
+}
+.startup-shell.ready{opacity:0;pointer-events:none}
+.startup-logo{font-size:34px;font-weight:800}
+.startup-pulse{width:54px;height:6px;border-radius:99px;background:#d8c6b3;margin:18px 0;animation:bzPulse 1s infinite alternate}
+@keyframes bzPulse{to{transform:scaleX(.45);opacity:.45}}
+.brand-mode-switch,.top-mode-switch,.mobile-mode-switch{border:0;background:transparent;color:inherit;padding:0;text-align:left;cursor:pointer}
+.brand-mode-switch h1,.top-mode-switch h2{margin:0}
+.mobile-mode-switch{font-weight:800;font-size:16px}
+.task-quick-fab{
+  position:fixed;right:22px;bottom:22px;z-index:80;width:58px;height:58px;border:0;border-radius:50%;
+  font-size:30px;background:#7ea9b7;color:white;box-shadow:0 10px 28px rgba(55,91,104,.28);cursor:pointer;
+}
+.bebzotache-mode{
+  --bg:#f4fafb;--panel:#fbfeff;--card:#ffffff;--line:#cfe0e5;--text:#28434c;--muted:#66818a;
+  --accent:#7ea9b7;--accent-dark:#557f8e;--accent-soft:#e4f0f3;
+  background:#f4fafb;color:#28434c;
+}
+.bebzotache-mode .sidebar{background:#eaf4f6}
+.bebzotache-mode .primary{background:#7ea9b7;color:#fff}
+.bebzotache-mode .nav.active{background:#d6eaee;color:#315963}
+.bebzotache-mode .topbar,.bebzotache-mode .task-panel,.bebzotache-mode .task-capture-card,
+.bebzotache-mode .task-item,.bebzotache-mode .task-stat,.bebzotache-mode .note-card,.bebzotache-mode .project-card{
+  background:#fbfeff;border-color:#cfe0e5;
+}
+.task-view{display:none}
+.task-view.active{display:block}
+.task-capture-card,.task-panel{border:1px solid var(--line,#cfe0e5);border-radius:18px;padding:16px;margin-bottom:14px}
+.task-capture-card label{display:block;font-weight:700;margin-bottom:8px}
+.task-capture-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.task-capture-row input,.task-toolbar input,.task-toolbar select,.task-form input,.task-form select,.task-form textarea,
+#taskScratchpad,#noteBodyInput{
+  width:100%;box-sizing:border-box;border:1px solid var(--line,#cfe0e5);border-radius:12px;padding:11px;background:#fff;color:inherit;
+}
+#taskScratchpad,#noteBodyInput{min-height:130px;resize:vertical}
+.task-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.task-stat{border:1px solid var(--line,#cfe0e5);border-radius:16px;padding:15px;text-align:center}
+.task-stat span{font-size:22px}.task-stat strong{display:block;font-size:25px}.task-stat small{color:var(--muted)}
+.task-toolbar{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:14px}
+.task-list{display:grid;gap:8px}
+.task-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid var(--line,#cfe0e5);border-radius:14px;padding:11px}
+.task-item.done{opacity:.58}.task-item.done strong{text-decoration:line-through}
+.task-item.late{border-left:5px solid #d69b63}.task-item.late-high{border-left:5px solid #cf735e}.task-item.late-critical{border-left:5px solid #b94444}
+.task-check{width:30px;height:30px;border-radius:50%;border:2px solid #7ea9b7;background:#fff;color:#557f8e;font-weight:800}
+.task-main{min-width:0}.task-main strong{display:block;overflow-wrap:anywhere}
+.task-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.task-meta span,.task-meta b{font-size:12px;padding:3px 7px;border-radius:999px;background:#e8f2f4}
+.task-meta b{background:#fae7e3;color:#8d4438}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.task-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-head{text-align:center;font-size:12px;color:var(--muted);padding:5px}
+.calendar-cell{min-height:92px;border:1px solid var(--line,#cfe0e5);border-radius:10px;padding:6px;background:#fff}
+.calendar-cell.today{outline:2px solid #7ea9b7}
+.calendar-cell button{display:block;width:100%;border:0;border-radius:6px;padding:3px;margin-top:4px;text-align:left;font-size:11px;background:#e7f1f3;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-cell button.calendar-late{background:#fae7e3}
+.notes-grid,.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.note-card,.project-card{border:1px solid var(--line,#cfe0e5);border-radius:14px;padding:13px}
+.note-card>div,.project-card>div:first-child{display:flex;justify-content:space-between;gap:8px}
+.note-card button,.project-card button{border:0;background:transparent;cursor:pointer}
+.project-progress{height:9px;border-radius:99px;background:#dcebed;margin:12px 0;overflow:hidden}
+.project-progress span{display:block;height:100%;background:#7ea9b7}
+.task-form{display:grid;gap:10px}
+.task-form label{display:grid;gap:5px}
+.task-dialog{max-width:560px}
+@media(max-width:700px){
+  .task-toolbar{grid-template-columns:1fr 1fr}.task-toolbar input{grid-column:1/-1}
+  .task-capture-row{grid-template-columns:1fr}.task-calendar{gap:2px}
+  .calendar-cell{min-height:72px;padding:4px}.calendar-cell button{font-size:9px}
 }
