@@ -602,27 +602,27 @@ V6.2.2
 - Suppression de l'observer qui confondait un rerendu d'interface avec une suppression de course.
 - Les tickets sont supprimés uniquement après une action explicite sur Supprimer.
 
-V7.0.1
+V7.0.3
 - Suggestions conservées dans leur présentation actuelle, avec vrai mélange aléatoire Fisher-Yates.
 - Ordre final de l'accueil : suggestions, catégories de recettes, panier/recettes, courses/dépenses, stock/recettes faisables, recettes incomplètes.
 - Ajout des cartes carrées Produits en stock et Recettes faisables.
 - Bloc Recettes incomplètes sur toute la largeur, jusqu'à 10 recettes, triées de 1 à 3 ingrédients manquants.
 - Un clic sur une recette incomplète ouvre directement sa fiche.
 
-V7.0.1
+V7.0.3
 - Ajout du choix de catégorie lors de la création d'une recette.
 - La catégorie actuelle est préremplie lors de la modification.
 - Catégories : Petit-déj, Plat, Entrée, Dessert, Goûter et Cocktail.
 - La catégorie est sauvegardée et utilisée par les filtres et les suggestions d'accueil.
 
-V7.0.1
+V7.0.3
 - Catégories recettes corrigées : Petit-déj, Plat, Entrée, Dessert, Goûter, Cocktail.
 - Suppression de Pâtisserie et Salade du filtre.
 - Ajout du bouton « Copier mon stock ».
 - Le bouton copie tous les produits dont la quantité est supérieure à zéro, séparés par des espaces.
 - Fallback manuel si le presse-papiers est indisponible.
 
-V7.0.1 — Bebzo
+V7.0.3 — Bebzo
 - L'application devient Bebzo avec deux modes : Bebzocourse et Bebzotache.
 - Le titre permet de basculer instantanément entre les deux modes.
 - Bebzotache utilise un thème clair bleu glacier.
@@ -631,8 +631,18 @@ V7.0.1 — Bebzo
 - Bebzotache : accueil, capture rapide permanente, tâches, récurrence, retards, calendrier, notes, projets, habitudes, archives et paramètres.
 - Les tâches récurrentes recréent automatiquement la prochaine échéance lorsqu'elles sont terminées.
 
-V7.0.1
+V7.0.3
 - Correction de Ma liste qui restait vide après l'ajout de produits.
 - Le compteur de la liste est désormais conservé lors du changement Bebzocourse/Bebzotache.
 - Le rendu de la liste ne plante plus si le compteur est temporairement absent.
 - Rafraîchissement forcé après ajout d'un produit et à l'ouverture de Ma liste.
+
+V7.0.3
+- Le premier onglet de Bebzocourse s'appelle de nouveau Accueil.
+- Réattribution automatique de plusieurs recettes de type salade, soupe, velouté et entrée froide à la catégorie Entrée.
+- Le bandeau du titre Bebzotache passe en bleu foncé pour mieux distinguer les deux modes.
+
+V7.0.3
+- Retour fiable du bloc Produits obligatoires à acheter sur l'accueil, avant Recettes incomplètes.
+- Ajout d'une photo facultative du ticket directement dans la fenêtre Course payée.
+- La photo est compressée et stockée localement avec la course dans IndexedDB.

@@ -2974,7 +2974,7 @@ render();
 
 
 // ===== V4.8.4 =====
-$("#finishForm").onsubmit=event=>{
+$("#finishForm").onsubmit=async event=>{
  event.preventDefault();
 
  const checkedNames=Object.keys(shopping).filter(name=>bought[name]);
@@ -2984,16 +2984,22 @@ $("#finishForm").onsubmit=event=>{
    return;
  }
 
+ const submitButton=event.currentTarget.querySelector('button[type="submit"]');
+ if(submitButton)submitButton.disabled=true;
+
  const removeUnchecked=$("#finishRemoveUnchecked")?.checked!==false;
  const uncheckedNames=Object.keys(shopping).filter(name=>!bought[name]);
  const amount=normalizeCourseAmount($("#finishAmount").value);
+ const ticketFile=$("#finishTicketPhoto")?.files?.[0]||null;
+ const courseId=Date.now();
 
- history.unshift({
-   id:Date.now(),
+ const course={
+   id:courseId,
    date:new Date().toISOString(),
    products:checkedNames,
    amount
- });
+ };
+ history.unshift(course);
 
  const purchasedKeys=new Set(checkedNames.map(productKey));
  products.forEach(product=>{
@@ -3016,6 +3022,24 @@ $("#finishForm").onsubmit=event=>{
 
  save();
  saveStock();
+
+ if(ticketFile){
+   try{
+     showActionMessage("Enregistrement du ticket…");
+     if(typeof window.bzSaveTicketFile==="function"){
+       await window.bzSaveTicketFile(courseId,ticketFile);
+       course.hasTicket=true;
+       save();
+     }
+   }catch(error){
+     console.error("Ticket de fin de course",error);
+     showActionMessage("Course enregistrée, mais photo impossible à sauvegarder");
+   }
+ }
+
+ $("#finishTicketPhoto").value="";
+ const ticketName=$("#finishTicketPhotoName");
+ if(ticketName)ticketName.textContent="Aucune photo sélectionnée";
  $("#finishDialog").close();
  launchConfetti();
 
@@ -3023,6 +3047,7 @@ $("#finishForm").onsubmit=event=>{
  if($("#reminderPanel"))$("#reminderPanel").innerHTML="";
 
  render();
+ if(submitButton)submitButton.disabled=false;
 };
 
 
@@ -3967,7 +3992,7 @@ document.addEventListener("click",e=>{
 if("serviceWorker" in navigator){
   window.addEventListener("load",async()=>{
     try{
-      const registration=await navigator.serviceWorker.register("sw.js?v=7.0.1",{updateViaCache:"none"});
+      const registration=await navigator.serviceWorker.register("sw.js?v=7.0.3",{updateViaCache:"none"});
       await registration.update();
       navigator.serviceWorker.addEventListener("controllerchange",()=>{
         if(sessionStorage.getItem("bz_sw_reloaded_602"))return;
@@ -5747,7 +5772,7 @@ if(typeof oldSetStock==="function"){
 // avant la déclaration `let stock`, ce qui déclenchait une ReferenceError TDZ et
 // interrompait le chargement avant l’installation de l’onglet Stock.
 
-// ===== V7.0.1 : recettes, saisonnalité et swipe historique =====
+// ===== V7.0.3 : recettes, saisonnalité et swipe historique =====
 (function installV611Features(){
   function ingredientState(name){
     const inStock=typeof stockQuantity==="function" && stockQuantity(name)>0;
@@ -6012,7 +6037,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.1 : magasin actif persistant + tickets de caisse privés =====
+// ===== V7.0.3 : magasin actif persistant + tickets de caisse privés =====
 (function installV620Features(){
   const STORE_KEY = "bz_active_shopping_store";
   let selectedShoppingStoreId = localStorage.getItem(STORE_KEY) || "";
@@ -6115,6 +6140,13 @@ if(typeof oldSetStock==="function"){
     }));
   }
   function removeTicket(courseId){return ticketTransaction("readwrite",store=>store.delete(String(courseId)));}
+
+  window.bzSaveTicketFile=async function(courseId,file){
+    if(!file)return false;
+    const blob=await compressTicket(file);
+    await saveTicket(courseId,blob);
+    return true;
+  };
 
   async function compressTicket(file){
     const bitmap = "createImageBitmap" in window ? await createImageBitmap(file) : null;
@@ -6288,7 +6320,7 @@ if(typeof oldSetStock==="function"){
     save();
   };
 
-  // V7.0.1 : ne jamais supprimer un ticket lors d'un simple rerendu de l'historique.
+  // V7.0.3 : ne jamais supprimer un ticket lors d'un simple rerendu de l'historique.
   // La suppression du blob est maintenant déclenchée uniquement par une vraie suppression utilisateur.
 
   renderShoppingStoreSelect();
@@ -6297,7 +6329,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.1 : visionneuse de tickets robuste =====
+// ===== V7.0.3 : visionneuse de tickets robuste =====
 (function installV621TicketFix(){
   const DB_NAME="BebzocourseMedia";
   const DB_VERSION=1;
@@ -6524,7 +6556,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.1 : accueil final =====
+// ===== V7.0.3 : accueil final =====
 (function installHomeV630(){
   let homeSuggestionPools = Object.create(null);
   let homeSuggestionIndexes = Object.create(null);
@@ -6768,7 +6800,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.1 : catégories corrigées + copie du stock =====
+// ===== V7.0.3 : catégories corrigées + copie du stock =====
 (function installV632(){
   async function copyTextV632(text){
     if(navigator.clipboard && window.isSecureContext){
@@ -6819,7 +6851,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== BEBZO V7.0.1 : double application Bebzocourse / Bebzotache =====
+// ===== BEBZO V7.0.3 : double application Bebzocourse / Bebzotache =====
 (function installBebzoV700(){
   const $id=id=>document.getElementById(id);
   const DAY=86400000;
@@ -6836,7 +6868,7 @@ if(typeof oldSetStock==="function"){
     ["taskoptions","⚙ Paramètres"]
   ];
   const courseNav=[
-    ["home","⌂ Bebzocourse"],["products","🧺 Produits"],["shopping","🛒 Ma liste"],["favorites","★ Favoris"],
+    ["home","⌂ Accueil"],["products","🧺 Produits"],["shopping","🛒 Ma liste"],["favorites","★ Favoris"],
     ["recipes","🍳 Recettes"],["stock","📦 Stock"],["seasonal","🌱 Saisonnier"],["stats","↗ Statistiques"],
     ["history","◷ Historique"],["store","🗺 Mes magasins"],["options","⚙ Paramètres"]
   ];
@@ -7218,7 +7250,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.1 : correctif Ma liste =====
+// ===== V7.0.3 : correctif Ma liste =====
 (function installShoppingFixV701(){
   function refreshShoppingV701(){
     try{
@@ -7246,4 +7278,118 @@ if(typeof oldSetStock==="function"){
   },true);
 
   refreshShoppingV701();
+})();
+
+
+// ===== V7.0.3 : catégories Entrée + libellé Accueil + thème titre =====
+(function installV702(){
+  const entreeNames = new Set([
+    "Salade César",
+    "Salade grecque",
+    "Salade de chèvre chaud",
+    "Salade tomate mozzarella",
+    "Salade avocat crevettes",
+    "Bruschetta tomate basilic",
+    "Soupe à l'oignon",
+    "Velouté de courgettes",
+    "Velouté de potiron",
+    "Œufs mimosa",
+    "Tomates mozzarella",
+    "Carpaccio de tomates",
+    "Champignons farcis",
+    "Avocat crevettes"
+  ].map(normalize));
+
+  let changed=false;
+  recipes.forEach(recipe=>{
+    const key=normalize(recipe.name||"");
+    const oldCategory=recipe.category||"Plat";
+    const looksLikeStarter =
+      entreeNames.has(key) ||
+      key.startsWith("salade ") ||
+      key.startsWith("veloute ") ||
+      key.startsWith("soupe ") ||
+      key.startsWith("bruschetta") ||
+      key.startsWith("oeufs mimosa") ||
+      key.startsWith("tomates mozzarella") ||
+      key.startsWith("carpaccio ");
+
+    if(looksLikeStarter && oldCategory!=="Entrée"){
+      recipe.category="Entrée";
+      changed=true;
+    }
+  });
+
+  if(changed){
+    try{save()}catch(error){console.error("Migration des entrées impossible",error)}
+  }
+
+  // Garde bien "Accueil" dans le menu Bebzocourse après chaque reconstruction.
+  const previousRebuildNavigationV702 = typeof rebuildNavigation==="function" ? rebuildNavigation : null;
+  if(previousRebuildNavigationV702){
+    rebuildNavigation = function(){
+      previousRebuildNavigationV702();
+      if(localStorage.getItem("bz_app_mode")!=="tasks"){
+        document.querySelectorAll('[data-view="home"] span:last-child,[data-drawer-view="home"]').forEach(node=>{
+          if(node.matches('[data-drawer-view="home"]')) node.textContent="⌂ Accueil";
+          else node.textContent="Accueil";
+        });
+      }
+    };
+  }
+
+  try{
+    if(currentView==="recipes"){
+      if(typeof renderRecipes==="function")renderRecipes();
+      if(typeof renderInverseRecipes==="function")renderInverseRecipes();
+    }
+    if(typeof renderHome==="function")renderHome();
+  }catch(error){
+    console.error("Rafraîchissement V7.0.3",error);
+  }
+})();
+
+
+// ===== V7.0.3 : produits obligatoires + photo au moment de terminer =====
+(function installV703(){
+  const ticketInput=document.querySelector("#finishTicketPhoto");
+  const ticketName=document.querySelector("#finishTicketPhotoName");
+  if(ticketInput&&ticketName){
+    ticketInput.addEventListener("change",()=>{
+      const file=ticketInput.files?.[0];
+      ticketName.textContent=file?file.name:"Aucune photo sélectionnée";
+    });
+  }
+
+  const previousRenderHomeV703=renderHome;
+  renderHome=function(){
+    previousRenderHomeV703();
+    const card=document.querySelector("#mandatoryHomeCard");
+    const incomplete=document.querySelector("#homeAlmostRecipe");
+    const grid=incomplete?.parentElement;
+    if(card&&grid){
+      grid.parentElement.insertBefore(card,grid);
+      card.style.display="";
+      try{renderMandatoryHome()}catch(error){console.error("Produits obligatoires",error)}
+    }
+  };
+
+  const previousSwitchViewV703=window.switchView;
+  window.switchView=function(view){
+    const result=previousSwitchViewV703(view);
+    if(view==="home"){
+      requestAnimationFrame(()=>{
+        const card=document.querySelector("#mandatoryHomeCard");
+        const grid=document.querySelector("#homeAlmostRecipe")?.parentElement;
+        if(card&&grid){
+          grid.parentElement.insertBefore(card,grid);
+          card.style.display="";
+          try{renderMandatoryHome()}catch(error){console.error(error)}
+        }
+      });
+    }
+    return result;
+  };
+
+  if(currentView==="home")renderHome();
 })();

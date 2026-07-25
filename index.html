@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c0f14">
 <title>Bebzo</title>
-<link rel="manifest" href="manifest.webmanifest?v=7.0.1">
-<link rel="stylesheet" href="style.css?v=7.0.1">
+<link rel="manifest" href="manifest.webmanifest?v=7.0.3">
+<link rel="stylesheet" href="style.css?v=7.0.3">
 </head>
 <body>
 <div id="startupShell" class="startup-shell" aria-live="polite">
@@ -419,7 +419,7 @@
 
       <div class="options-card"><h3>Aide</h3><button class="ghost" id="replayTutorialBtn">Revoir le tutoriel</button></div>
       <div class="app-meta">
-        <div><strong>Bebzocourse</strong> · Version 7.0.1</div>
+        <div><strong>Bebzocourse</strong> · Version 7.0.3</div>
         <div>Créé par Benjamin Langagne · 14 juillet 2026</div>
         <div><a href="mailto:langagne.benjamin.pro@gmail.com">langagne.benjamin.pro@gmail.com</a></div>
       </div>
@@ -538,6 +538,11 @@
     <label>Total du ticket en euros
       <input id="finishAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex : 67,40">
     </label>
+    <label class="finish-ticket-field">
+      Photo du ticket <span class="optional-label">(facultatif)</span>
+      <input id="finishTicketPhoto" type="file" accept="image/*" capture="environment">
+      <small id="finishTicketPhotoName">Aucune photo sélectionnée</small>
+    </label>
     <div class="dialog-actions">
       <button type="button" class="ghost" id="cancelFinishBtn">Non j’ai pas fini en fait</button>
       <button type="submit" class="primary">J’ai fini !</button>
@@ -614,8 +619,8 @@
 </dialog>
 
 <div id="toast"></div>
-<script src="storage.js?v=7.0.1"></script>
-<script src="data.js?v=7.0.1"></script>
-<script src="app.js?v=7.0.1"></script>
+<script src="storage.js?v=7.0.3"></script>
+<script src="data.js?v=7.0.3"></script>
+<script src="app.js?v=7.0.3"></script>
 </body>
 </html>

@@ -3007,7 +3007,7 @@ border-color:rgba(76,175,80,.45)!important;
 body.ticket-viewer-open{overflow:hidden}
 
 
-/* ===== V7.0.1 : accueil final ===== */
+/* ===== V7.0.3 : accueil final ===== */
 #homeStats{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -3092,7 +3092,7 @@ body.ticket-viewer-open{overflow:hidden}
 }
 
 
-/* ===== V7.0.1 : catégorie des recettes ===== */
+/* ===== V7.0.3 : catégorie des recettes ===== */
 #recipeCategory{
   width:100%;
   min-height:44px;
@@ -3100,7 +3100,7 @@ body.ticket-viewer-open{overflow:hidden}
 }
 
 
-/* ===== V7.0.1 : bouton copie du stock ===== */
+/* ===== V7.0.3 : bouton copie du stock ===== */
 #copyStockBtn{
   white-space:nowrap;
 }
@@ -3120,7 +3120,7 @@ body.ticket-viewer-open{overflow:hidden}
 }
 
 
-/* ===== BEBZO V7.0.1 ===== */
+/* ===== BEBZO V7.0.3 ===== */
 .startup-shell{
   position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:#fbf7f1;color:#4f4034;transition:opacity .24s ease;
@@ -3191,4 +3191,45 @@ body.ticket-viewer-open{overflow:hidden}
   .task-toolbar{grid-template-columns:1fr 1fr}.task-toolbar input{grid-column:1/-1}
   .task-capture-row{grid-template-columns:1fr}.task-calendar{gap:2px}
   .calendar-cell{min-height:72px;padding:4px}.calendar-cell button{font-size:9px}
+}
+
+
+/* ===== V7.0.3 : finition Bebzotache ===== */
+.bebzotache-mode .topbar{
+  background:#4f7f8d !important;
+  color:#ffffff !important;
+  border-color:#4f7f8d !important;
+}
+.bebzotache-mode .topbar #pageSubtitle{
+  color:#eaf5f7 !important;
+}
+.bebzotache-mode .top-mode-switch{
+  color:#ffffff !important;
+}
+.bebzotache-mode .topbar .top-actions .primary,
+.bebzotache-mode .topbar .top-actions .ghost{
+  border-color:rgba(255,255,255,.45);
+}
+
+
+/* ===== V7.0.3 ===== */
+.finish-ticket-field{
+  display:grid;
+  gap:7px;
+  margin-top:12px;
+}
+.finish-ticket-field input[type="file"]{
+  width:100%;
+  box-sizing:border-box;
+  border:1px solid var(--line,#ddd3c8);
+  border-radius:12px;
+  padding:9px;
+  background:var(--card,#fff);
+}
+.finish-ticket-field small,
+.optional-label{
+  color:var(--muted,#7a6d62);
+}
+#mandatoryHomeCard:not([hidden]){
+  display:block !important;
 }

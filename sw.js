@@ -1,13 +1,13 @@
-const CACHE_NAME="bebzocourse-v7.0.1";
+const CACHE_NAME="bebzocourse-v7.0.3";
 
 const APP_SHELL = [
-  "./?v=7.0.1",
-  "index.html?v=7.0.1",
-  "style.css?v=7.0.1",
-  "storage.js?v=7.0.1",
-  "data.js?v=7.0.1",
-  "app.js?v=7.0.1",
-  "manifest.webmanifest?v=7.0.1",
+  "./?v=7.0.3",
+  "index.html?v=7.0.3",
+  "style.css?v=7.0.3",
+  "storage.js?v=7.0.3",
+  "data.js?v=7.0.3",
+  "app.js?v=7.0.3",
+  "manifest.webmanifest?v=7.0.3",
   "avatar_bebou.png",
   "icon-192.png",
   "icon-512.png"
@@ -53,8 +53,8 @@ async function networkFirst(request) {
   } catch (error) {
     return (
       await cache.match(request) ||
-      await cache.match("./?v=7.0.1") ||
-      await caches.match("index.html?v=7.0.1")
+      await cache.match("./?v=7.0.3") ||
+      await caches.match("index.html?v=7.0.3")
     );
   }
 }
