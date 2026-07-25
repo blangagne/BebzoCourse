@@ -3482,7 +3482,8 @@ renderShopping = function(){
   if(!list) return;
 
   const names = Object.keys(shopping);
-  $("#listCount").textContent = names.length;
+  const listCountNode=$("#listCount");
+  if(listCountNode)listCountNode.textContent=names.length;
 
   const done = names.filter(name => bought[name]).length;
   $("#progressBar").style.width = names.length
@@ -3966,7 +3967,7 @@ document.addEventListener("click",e=>{
 if("serviceWorker" in navigator){
   window.addEventListener("load",async()=>{
     try{
-      const registration=await navigator.serviceWorker.register("sw.js?v=7.0.0",{updateViaCache:"none"});
+      const registration=await navigator.serviceWorker.register("sw.js?v=7.0.1",{updateViaCache:"none"});
       await registration.update();
       navigator.serviceWorker.addEventListener("controllerchange",()=>{
         if(sessionStorage.getItem("bz_sw_reloaded_602"))return;
@@ -5746,7 +5747,7 @@ if(typeof oldSetStock==="function"){
 // avant la déclaration `let stock`, ce qui déclenchait une ReferenceError TDZ et
 // interrompait le chargement avant l’installation de l’onglet Stock.
 
-// ===== V7.0.0 : recettes, saisonnalité et swipe historique =====
+// ===== V7.0.1 : recettes, saisonnalité et swipe historique =====
 (function installV611Features(){
   function ingredientState(name){
     const inStock=typeof stockQuantity==="function" && stockQuantity(name)>0;
@@ -6011,7 +6012,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.0 : magasin actif persistant + tickets de caisse privés =====
+// ===== V7.0.1 : magasin actif persistant + tickets de caisse privés =====
 (function installV620Features(){
   const STORE_KEY = "bz_active_shopping_store";
   let selectedShoppingStoreId = localStorage.getItem(STORE_KEY) || "";
@@ -6287,7 +6288,7 @@ if(typeof oldSetStock==="function"){
     save();
   };
 
-  // V7.0.0 : ne jamais supprimer un ticket lors d'un simple rerendu de l'historique.
+  // V7.0.1 : ne jamais supprimer un ticket lors d'un simple rerendu de l'historique.
   // La suppression du blob est maintenant déclenchée uniquement par une vraie suppression utilisateur.
 
   renderShoppingStoreSelect();
@@ -6296,7 +6297,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.0 : visionneuse de tickets robuste =====
+// ===== V7.0.1 : visionneuse de tickets robuste =====
 (function installV621TicketFix(){
   const DB_NAME="BebzocourseMedia";
   const DB_VERSION=1;
@@ -6523,7 +6524,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.0 : accueil final =====
+// ===== V7.0.1 : accueil final =====
 (function installHomeV630(){
   let homeSuggestionPools = Object.create(null);
   let homeSuggestionIndexes = Object.create(null);
@@ -6767,7 +6768,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== V7.0.0 : catégories corrigées + copie du stock =====
+// ===== V7.0.1 : catégories corrigées + copie du stock =====
 (function installV632(){
   async function copyTextV632(text){
     if(navigator.clipboard && window.isSecureContext){
@@ -6818,7 +6819,7 @@ if(typeof oldSetStock==="function"){
 })();
 
 
-// ===== BEBZO V7.0.0 : double application Bebzocourse / Bebzotache =====
+// ===== BEBZO V7.0.1 : double application Bebzocourse / Bebzotache =====
 (function installBebzoV700(){
   const $id=id=>document.getElementById(id);
   const DAY=86400000;
@@ -6885,7 +6886,8 @@ if(typeof oldSetStock==="function"){
   function sidebarMarkup(items){
     return items.map(([v,l])=>{
       const [icon,...rest]=l.split(" ");
-      return `<button class="nav ${currentView===v?"active":""}" data-view="${v}"><span class="nav-icon">${icon}</span><span>${rest.join(" ")}</span></button>`;
+      const count=v==="shopping"?`<b id="listCount">${Object.keys(shopping||{}).length}</b>`:"";
+      return `<button class="nav ${currentView===v?"active":""}" data-view="${v}"><span class="nav-icon">${icon}</span><span>${rest.join(" ")}</span>${count}</button>`;
     }).join("");
   }
 
@@ -7213,4 +7215,35 @@ if(typeof oldSetStock==="function"){
 
   restoreMandatoryModule();
   setMode(mode);
+})();
+
+
+// ===== V7.0.1 : correctif Ma liste =====
+(function installShoppingFixV701(){
+  function refreshShoppingV701(){
+    try{
+      if(typeof renderShopping==="function")renderShopping();
+      const count=document.querySelector("#listCount");
+      if(count)count.textContent=Object.keys(shopping||{}).length;
+    }catch(error){
+      console.error("Impossible d'afficher Ma liste",error);
+    }
+  }
+
+  const previousToggleV701=window.toggleShopping;
+  if(typeof previousToggleV701==="function"){
+    window.toggleShopping=function(name){
+      const result=previousToggleV701(name);
+      refreshShoppingV701();
+      return result;
+    };
+    try{toggleShopping=window.toggleShopping}catch(error){}
+  }
+
+  document.addEventListener("click",event=>{
+    const navigation=event.target.closest('[data-view="shopping"],[data-drawer-view="shopping"]');
+    if(navigation)requestAnimationFrame(refreshShoppingV701);
+  },true);
+
+  refreshShoppingV701();
 })();
